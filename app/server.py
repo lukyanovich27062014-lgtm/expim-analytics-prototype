@@ -14,6 +14,7 @@ from .reports import detail, financial_report
 STATIC = Path(__file__).resolve().parent.parent / "static"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LOCK = threading.Lock()  # SQLite + один процесс: сериализуем записи
+METRICS = {"profit", "revenue", "cogs", "expenses", "margin", "stock", "commission", "logistics", "ads"}
 
 
 class ApiError(Exception):
@@ -75,8 +76,14 @@ def make_handler(conn):
                 if url.path == "/api/report":
                     return self._send(200, financial_report(conn, *self._period(q)))
                 if url.path == "/api/detail":
-                    return self._send(200, detail(conn, q.get("metric", ["profit"])[0], *self._period(q),
-                                                  q.get("product", [None])[0], q.get("marketplace", [None])[0]))
+                    metric = q.get("metric", ["profit"])[0]
+                    if metric not in METRICS:
+                        raise ApiError("Неизвестный показатель")
+                    product = q.get("product", [""])[0]
+                    mp = q.get("marketplace", [""])[0]
+                    product = _int(product, "Товар") if product not in ("", "0") else None
+                    mp = _int(mp, "Площадка") if mp not in ("", "0") else None
+                    return self._send(200, detail(conn, metric, *self._period(q), product, mp))
                 if url.path == "/api/refs":
                     return self._send(200, {
                         "products": [dict(r) for r in conn.execute("SELECT id, sku, name FROM products ORDER BY name")],
@@ -98,9 +105,24 @@ def make_handler(conn):
                 return self._send(404, {"error": "Не найдено"})
             except ApiError as e:
                 return self._send(e.status, {"error": str(e)})
+            except Exception:
+                return self._send(500, {"error": "Внутренняя ошибка сервера"})
+
+        def _same_origin(self):
+            """Защита от CSRF: запись принимаем только JSON-запросом с нашей же страницы.
+
+            Чужой сайт не может отправить application/json без CORS-предзапроса, а Origin,
+            если браузер его прислал, обязан совпадать с адресом сервера.
+            """
+            if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                return False
+            origin = self.headers.get("Origin")
+            return origin is None or urlparse(origin).netloc == self.headers.get("Host")
 
         def do_POST(self):
             url = urlparse(self.path)
+            if not self._same_origin():
+                return self._send(403, {"error": "Запрос отклонён: нужен JSON с той же страницы"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(length) or b"{}")
@@ -148,6 +170,9 @@ def make_handler(conn):
             except ApiError as e:
                 conn.rollback()
                 return self._send(e.status, {"error": str(e)})
+            except Exception:
+                conn.rollback()
+                return self._send(500, {"error": "Внутренняя ошибка сервера"})
 
     return Handler
 

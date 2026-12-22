@@ -1,0 +1,23 @@
+{
+  "_comment": "Справочники и поступления из тестового задания. Продажи и расходы приходят из имитации API площадок (mock_ozon.json, mock_wb.json).",
+  "year": 2026,
+  "products": [
+    {"sku": "A", "name": "Товар А"},
+    {"sku": "B", "name": "Товар Б"}
+  ],
+  "marketplaces": [
+    {"code": "ozon", "name": "Ozon"},
+    {"code": "wb", "name": "Wildberries"}
+  ],
+  "listings": [
+    {"sku": "A", "marketplace": "ozon", "external_id": "OZ-A-1001"},
+    {"sku": "B", "marketplace": "ozon", "external_id": "OZ-B-2002"},
+    {"sku": "A", "marketplace": "wb", "external_id": "77001"},
+    {"sku": "B", "marketplace": "wb", "external_id": "77002"}
+  ],
+  "purchases": [
+    {"date": "2026-12-01", "sku": "A", "qty": 1, "unit_cost": 800},
+    {"date": "2026-12-03", "sku": "A", "qty": 3, "unit_cost": 1000},
+    {"date": "2026-12-04", "sku": "B", "qty": 5, "unit_cost": 600}
+  ]
+}

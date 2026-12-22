@@ -6,13 +6,24 @@
 
 ## Запуск
 
-Нужен только Python 3.10+, сторонних зависимостей нет.
+Нужен только Python 3.10+, сторонних библиотек нет.
 
 ```bash
-python3 run.py            # открыть http://127.0.0.1:8000
-python3 run.py --reset    # пересоздать базу из данных ТЗ
-python3 -m unittest -v    # тесты бизнес-логики
+git clone https://github.com/lukyanovich27062014-lgtm/expim-analytics-prototype.git
+cd expim-analytics-prototype
+python3 run.py            # затем открыть http://127.0.0.1:8000
 ```
+
+Без git: зелёная кнопка **Code → Download ZIP** на странице репозитория, распаковать архив и в его папке выполнить `python3 run.py`.
+
+| Команда | Что делает |
+|---|---|
+| `python3 run.py` | запуск, база создаётся сама из тестовых данных ТЗ |
+| `python3 run.py --reset` | пересоздать базу к исходным данным |
+| `python3 run.py --port 8080` | запуск на другом порту, если 8000 занят |
+| `python3 -m unittest -v` | автотесты бизнес-логики |
+
+На Windows вместо `python3` используется `python`. Остановить сервер: `Ctrl+C`.
 
 ## Что внутри
 
